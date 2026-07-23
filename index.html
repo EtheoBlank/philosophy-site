@@ -1033,6 +1033,15 @@
 
   .link { fill: none; transition: stroke-opacity 0.25s, stroke-width 0.2s; }
   .link.dimmed { opacity: 0.1; }
+  .link.highlighted {
+    stroke-dasharray: 10 5;
+    animation: edgeFlow 1.2s linear infinite;
+    stroke-width: 2.5;
+    opacity: 1;
+  }
+  @keyframes edgeFlow {
+    to { stroke-dashoffset: -15; }
+  }
   .link.teacher { stroke: var(--link-teacher); stroke-width: 1.6; }
   .link.influence { stroke: var(--link-influence); stroke-width: 1.2;
                      stroke-dasharray: 4 3;
@@ -1052,6 +1061,7 @@
   @media (prefers-reduced-motion: reduce) {
     .node-group.selected circle { animation: none; }
     .link.influence, .link.ally { animation: none; }
+    .link.highlighted { animation: none; }
   }
 
   /* ===== Search results dropdown ===== */

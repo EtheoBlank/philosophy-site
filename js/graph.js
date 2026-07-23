@@ -503,6 +503,7 @@
       const e = edges[i];
       const connected = (e.source === id || e.target === id);
       ln.classList.toggle("dimmed", !connected && id !== null);
+      ln.classList.toggle("highlighted", connected && id !== null);
     });
     domCache.labelEls.forEach((tx, i) => {
       const nid = nodes[i].id;
@@ -515,15 +516,14 @@
     domCache.nodeGroups.forEach((g) => {
       g.classList.remove("selected", "dimmed");
     });
-    domCache.linkEls.forEach((ln) => ln.classList.remove("dimmed"));
+    domCache.linkEls.forEach((ln) => { ln.classList.remove("dimmed"); ln.classList.remove("highlighted"); });
     domCache.labelEls.forEach((tx) => tx.style.opacity = 1);
   }
 
   function updateLabelText() {
     const lang = window.GD.i18n.getLang();
-    labelLayer.querySelectorAll("text").forEach((tx) => {
-      const id = tx.getAttribute("data-id");
-      const n = nodes.find(n => n.id === id);
+    domCache.labelEls.forEach((tx, i) => {
+      const n = nodes[i];
       if (!n) return;
       tx.textContent = (n.name[lang] || n.name.zh || n.name);
     });
@@ -703,8 +703,37 @@
       const name = (window.GD.i18n.t(`schools.${sid}`) || sid);
       const item = document.createElement("div");
       item.className = "legend-item";
+      item.dataset.school = sid;
+      item.style.cursor = "pointer";
       item.innerHTML = `<span class="legend-dot" style="background:${color}"></span><span>${name}</span>`;
+      item.addEventListener("click", () => filterBySchool(sid));
       container.appendChild(item);
+    });
+  }
+
+  // B.1: 按学派筛选（点击图例切换）
+  let activeSchoolFilter = null;
+  function filterBySchool(schoolId) {
+    if (activeSchoolFilter === schoolId) {
+      activeSchoolFilter = null;
+      domCache.nodeGroups.forEach(g => g.classList.remove("dimmed"));
+      domCache.linkEls.forEach(ln => { ln.classList.remove("dimmed"); ln.classList.remove("highlighted"); });
+      domCache.labelEls.forEach(tx => tx.style.opacity = 1);
+      return;
+    }
+    activeSchoolFilter = schoolId;
+    const schoolNodeIds = new Set(nodes.filter(n => n.schoolId === schoolId).map(n => n.id));
+    domCache.nodeGroups.forEach((g, i) => {
+      g.classList.toggle("dimmed", !schoolNodeIds.has(nodes[i].id));
+    });
+    domCache.linkEls.forEach((ln, i) => {
+      const e = edges[i];
+      const both = schoolNodeIds.has(e.source) && schoolNodeIds.has(e.target);
+      ln.classList.toggle("dimmed", !both);
+      ln.classList.remove("highlighted");
+    });
+    domCache.labelEls.forEach((tx, i) => {
+      tx.style.opacity = schoolNodeIds.has(nodes[i].id) ? 1 : 0.15;
     });
   }
 
@@ -725,6 +754,7 @@
     toggleLabels: () => { setLabelsVisible(!showLabels); return showLabels; },
     togglePhysics: () => togglePhysics(),
     buildLegend,
+    filterBySchool,
     isLabelsVisible: () => showLabels,
     isPhysicsRunning: () => physicsRunning,
     getStats: () => ({ philosophers: nodes.length, relations: edges.length })

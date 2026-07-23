@@ -392,6 +392,25 @@
           ev.preventDefault();
           if (callbacks.onSelect) callbacks.onSelect(n.id);
         }
+        // F.1 方向键导航：按角度找最近节点
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(ev.key)) {
+          ev.preventDefault();
+          const cur = nodes.findIndex(n => n.id === selectedId);
+          if (cur < 0) { if (nodes[0]) { selectNode(nodes[0].id); nodeGroup.focus(); } return; }
+          const current = nodes[cur];
+          let best = null, bestScore = Infinity;
+          nodes.forEach((n, i) => {
+            if (i === cur) return;
+            const dx = n.x - current.x, dy = n.y - current.y;
+            let score = Infinity;
+            if (ev.key === "ArrowRight") score = dx > 0 ? Math.abs(dy) + dx * 0.1 : Infinity;
+            if (ev.key === "ArrowLeft") score = dx < 0 ? Math.abs(dy) - dx * 0.1 : Infinity;
+            if (ev.key === "ArrowDown") score = dy > 0 ? Math.abs(dx) + dy * 0.1 : Infinity;
+            if (ev.key === "ArrowUp") score = dy < 0 ? Math.abs(dx) - dy * 0.1 : Infinity;
+            if (score < bestScore) { bestScore = score; best = n; }
+          });
+          if (best) { selectNode(best.id); nodeGroup.focus(); }
+        }
       });
       g.addEventListener("mouseenter", (ev) => showTooltip(n, ev));
       g.addEventListener("mousemove", (ev) => moveTooltip(ev));

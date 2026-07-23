@@ -2,9 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="西方哲学经典百科：28 位哲学家（柏拉图到罗尔斯）的网络关系图谱，详尽的核心观点、具体用途、学术争议与代表著作，支持中英文双语切换。纯前端离线可用。">
-<title>哲学百科 · Philosophy Encyclopedia</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="西方哲学经典百科：28 位哲学家（柏拉图到罗尔斯）的网络关系图谱，详尽的核心观点、具体用途、学术争议与代表著作，支持中英文双语切换。纯前端离线可用。">
+  <meta property="og:title" content="哲学百科 · Philosophy Encyclopedia">
+  <meta property="og:description" content="28位哲学家力导向关系图谱，核心观点、用途、争议与代表著作。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://philosophy-site-three.vercel.app">
+  <title>哲学百科 · Philosophy Encyclopedia</title>
 <style>
   :root {
     --bg: #0f1419;
@@ -1063,6 +1067,16 @@
     .link.influence, .link.ally { animation: none; }
     .link.highlighted { animation: none; }
   }
+
+  /* C.5 按压反馈 */
+  button:active, .btn:active { transform: scale(0.96); transition-duration: 0.08s; }
+  a.animated-underline { position: relative; text-decoration: none; }
+  a.animated-underline::after {
+    content: ''; position: absolute; bottom: -2px; left: 0;
+    width: 0; height: 1.5px; background: currentColor;
+    transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  a.animated-underline:hover::after { width: 100%; }
 
   /* ===== Search results dropdown ===== */
   .search-results {

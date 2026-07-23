@@ -348,6 +348,27 @@
         "clip-path": `url(#${clipId})`,
         preserveAspectRatio: "xMidYMid meet"
       });
+      img.addEventListener("error", () => {
+        // D.4: 头像降级为学派色填充圆 + 名字首字
+        img.remove();
+        const fb = el("circle", {
+          cx: 0, cy: 0,
+          r: n.radius - 3,
+          fill: n.color,
+          opacity: 0.4
+        });
+        const initial = el("text", {
+          "text-anchor": "middle",
+          "dominant-baseline": "central",
+          fill: "#fff",
+          "font-size": "14",
+          "font-weight": "700",
+          "font-family": "Georgia, serif"
+        });
+        initial.textContent = (n.name.zh || n.name.en || "·")[0];
+        ring.parentNode.insertBefore(fb, ring);
+        ring.parentNode.insertBefore(initial, ring.nextSibling);
+      });
       g.appendChild(img);
 
       // Outer ring (school color)
